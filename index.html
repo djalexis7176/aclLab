@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IOS Access Lists — Console Trainer</title>
+<style>
+:root{
+  --void:#070907;
+  --panel:#10140f;
+  --panel-2:#151b13;
+  --divider:#25301f;
+  --term-bg:#04100a;
+  --phosphor:#57e6a1;
+  --phosphor-dim:#2f7a56;
+  --amber:#ffb454;
+  --amber-dim:#8a6428;
+  --red:#ff6b5e;
+  --ui-fg:#e7ede6;
+  --ui-fg-dim:#93a08d;
+  --blueprint:#7fc8ff;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;background:var(--void);color:var(--ui-fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+/* ---------- HEADER ---------- */
+header{
+  display:flex;align-items:center;gap:18px;padding:12px 20px;
+  background:var(--panel);border-bottom:1px solid var(--divider);
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:auto;}
+.brand .mark{font-family:"SF Mono",Menlo,Consolas,monospace;color:var(--phosphor);
+  font-size:20px;letter-spacing:1px;font-weight:700;}
+.brand .sub{font-size:11px;color:var(--ui-fg-dim);letter-spacing:.5px;text-transform:uppercase;}
+
+.tabs{display:flex;gap:6px;}
+.tab{
+  padding:7px 13px;border-radius:6px;border:1px solid var(--divider);
+  background:var(--panel-2);color:var(--ui-fg-dim);font-size:12.5px;cursor:pointer;
+  font-weight:600;letter-spacing:.2px;transition:all .15s;
+}
+.tab:hover{color:var(--ui-fg);}
+.tab.active{background:var(--phosphor-dim);border-color:var(--phosphor);color:#eafff2;}
+
+.lab-select{
+  padding:8px 12px;border-radius:7px;border:1px solid var(--divider);
+  background:var(--panel-2);color:var(--ui-fg);font-size:12.5px;font-weight:600;
+  max-width:280px;cursor:pointer;
+}
+.lab-select:focus{outline:1px solid var(--phosphor-dim);}
+
+.mode-toggle{display:flex;border:1px solid var(--divider);border-radius:7px;overflow:hidden;}
+.mode-toggle button{
+  padding:8px 16px;background:var(--panel-2);color:var(--ui-fg-dim);border:none;
+  font-size:12.5px;font-weight:700;letter-spacing:.4px;cursor:pointer;text-transform:uppercase;
+}
+.mode-toggle button.active.tutor{background:var(--blueprint);color:#04121c;}
+.mode-toggle button.active.test{background:var(--amber);color:#211200;}
+
+.btn-ghost{
+  padding:8px 12px;border-radius:7px;border:1px solid var(--divider);background:transparent;
+  color:var(--ui-fg-dim);font-size:12px;cursor:pointer;font-weight:600;
+}
+.btn-ghost:hover{color:var(--ui-fg);border-color:var(--ui-fg-dim);}
+
+/* ---------- MAIN LAYOUT ---------- */
+main{flex:1;display:grid;grid-template-columns:340px 1fr;min-height:0;}
+@media (max-width:880px){main{grid-template-columns:1fr;}}
+
+.side{
+  background:var(--panel);border-right:1px solid var(--divider);
+  overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:16px;
+}
+.side h2{font-size:14px;margin:0 0 8px;color:var(--phosphor);letter-spacing:.3px;}
+.side .scenario{font-size:13px;line-height:1.55;color:var(--ui-fg);}
+.side .scenario b{color:var(--amber);}
+.side ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.5;}
+.side .note{
+  margin-top:6px;background:#0d1a24;border:1px solid #1c3a4d;color:#a9d7f2;
+  border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5;
+}
+.scenario table{width:100%;border-collapse:collapse;font-size:11px;margin:10px 0;}
+.scenario td,.scenario th{padding:4px 6px;border:1px solid var(--divider);text-align:left;}
+.scenario th{color:var(--phosphor);background:var(--panel-2);}
+
+.breadcrumb{display:flex;flex-direction:column;gap:4px;}
+.crumb{
+  display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;
+  font-size:11.5px;color:var(--ui-fg-dim);border:1px solid transparent;
+}
+.crumb .dot{width:7px;height:7px;border-radius:50%;background:var(--divider);flex:none;}
+.crumb.current{background:rgba(87,230,161,.08);border-color:var(--phosphor-dim);color:var(--phosphor);}
+.crumb.current .dot{background:var(--phosphor);box-shadow:0 0 8px var(--phosphor);}
+.crumb b{color:inherit;}
+
+.checklist{display:flex;flex-direction:column;gap:6px;}
+.check-item{
+  display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;
+  padding:6px 8px;border-radius:6px;background:var(--panel-2);
+}
+.check-item .box{
+  flex:none;width:15px;height:15px;border-radius:4px;border:1px solid var(--divider);
+  display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:1px;
+}
+.check-item.pass .box{background:var(--phosphor);border-color:var(--phosphor);color:#04120a;}
+.check-item.fail .box{background:var(--red);border-color:var(--red);color:#210300;}
+.check-item.pending .box{background:transparent;}
+.checklist-score{font-size:12px;color:var(--ui-fg-dim);margin-top:2px;}
+.checklist-wrap.hidden-until-check .checklist{display:none;}
+.checklist-wrap.hidden-until-check .checklist-score{display:none;}
+.check-answers-btn{
+  margin-top:4px;padding:9px 12px;border-radius:7px;border:1px solid var(--amber-dim);
+  background:#241a08;color:var(--amber);font-weight:700;font-size:12.5px;cursor:pointer;letter-spacing:.3px;
+}
+.check-answers-btn:hover{background:#2f2209;}
+
+.tips{font-size:12px;color:var(--ui-fg-dim);line-height:1.5;}
+.tips summary{cursor:pointer;color:var(--blueprint);font-weight:600;margin-bottom:6px;}
+.tips code{color:var(--phosphor);}
+
+/* ---------- TERMINAL ---------- */
+.term-wrap{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--term-bg);}
+.term-scan{
+  position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px);
+  mix-blend-mode:overlay;
+}
+.term-vignette{position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 140px rgba(0,0,0,.65);}
+.term-toolbar{
+  display:flex;justify-content:space-between;align-items:center;padding:9px 16px;
+  background:#081a10;border-bottom:1px solid #123321;font-size:11px;color:var(--phosphor-dim);
+  letter-spacing:.3px;
+}
+.term-toolbar .quickbtns{display:flex;gap:6px;}
+.qbtn{background:#0d2717;border:1px solid #1d4a30;color:var(--phosphor);
+  padding:4px 9px;border-radius:5px;font-size:10.5px;cursor:pointer;font-family:"SF Mono",Menlo,monospace;}
+.qbtn:hover{background:#123a21;}
+#screen{
+  flex:1;overflow-y:auto;padding:16px 18px 8px;font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  font-size:13.5px;line-height:1.62;color:var(--phosphor);position:relative;z-index:1;
+}
+#screen .line{white-space:pre-wrap;word-break:break-word;}
+#screen .line.echo{color:#c8f5da;}
+#screen .line.echo .promptpart{color:var(--phosphor);}
+#screen .line.err{color:var(--red);}
+#screen .line.help{color:var(--blueprint);}
+#screen .line.tutor{color:var(--amber);}
+#screen .line.tutor::before{content:"! ";}
+#screen .line.hint{color:#ffdca0;}
+#screen .line.hint::before{content:"! HINT: ";font-weight:700;}
+#screen .line.sys{color:var(--ui-fg-dim);}
+.inputline{display:flex;align-items:center;padding:4px 18px 16px;position:relative;z-index:1;}
+.inputline .prompt{color:var(--phosphor);font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;white-space:pre;}
+.inputline input{
+  flex:1;background:transparent;border:none;outline:none;color:#eafff2;
+  font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;caret-color:var(--phosphor);
+  padding:2px 4px;
+}
+.badge-mode{
+  font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid var(--divider);
+  color:var(--ui-fg-dim);text-transform:uppercase;letter-spacing:.4px;
+}
+.badge-mode.tutor{border-color:var(--blueprint);color:var(--blueprint);}
+.badge-mode.test{border-color:var(--amber);color:var(--amber);}
+
+::-webkit-scrollbar{width:10px;}
+::-webkit-scrollbar-thumb{background:#1c2618;border-radius:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="mark">IOS://ACL-TRAINER</span>
+    <span class="sub">Cisco Standard Access List Console Labs</span>
+  </div>
+  <select id="labSelect" class="lab-select"></select>
+  <div class="mode-toggle" id="modeToggle">
+    <button data-mode="tutor" class="active tutor">Tutor Mode</button>
+    <button data-mode="test">Test Mode</button>
+  </div>
+  <button class="btn-ghost" id="resetBtn">↺ Reset Lab</button>
+</header>
+
+<main>
+  <div class="side">
+    <div>
+      <h2 id="labTitle">Scenario</h2>
+      <div class="scenario" id="scenarioText"></div>
+      <ul id="scenarioTasks"></ul>
+      <div class="note" id="scenarioNote" style="display:none;"></div>
+    </div>
+
+    <div>
+      <h2>Where you are</h2>
+      <div class="breadcrumb" id="breadcrumb"></div>
+    </div>
+
+    <div class="checklist-wrap" id="checklistWrap">
+      <h2>Task Checklist</h2>
+      <button class="check-answers-btn" id="checkAnswersBtn">Check Answers</button>
+      <div class="checklist" id="checklist"></div>
+      <div class="checklist-score" id="checklistScore"></div>
+    </div>
+
+    <details class="tips">
+      <summary>IOS Discovery Keys (always available)</summary>
+      <div>
+        Type <code>?</code> alone to see what's valid right now, or to get an explanation
+        of your last error. Type <code>word?</code> with no space for spelling help
+        (e.g. <code>acc?</code>). Type <code>command ?</code> with a space to see what
+        parameter comes next (e.g. <code>access-list ?</code>). A caret <code>^</code> under
+        an error points at the exact word IOS didn't understand. Press <b>↑</b> to recall
+        previous commands, just like a real terminal.
+      </div>
+    </details>
+
+    <details class="tips">
+      <summary>Why "ip" before access-group, but not access-list or access-class?</summary>
+      <div>
+        <b>access-list</b> just builds the checklist itself in global memory — it isn't
+        attached to anything yet, so there's no "namespace" to belong to.<br><br>
+        <b>ip access-group</b> is applied inside an <i>interface</i>, and a physical
+        interface can in principle carry more than one kind of Layer-3 traffic. The
+        <code>ip</code> prefix says "this setting belongs to the IP configuration of this
+        port" — the same reason you type <code>ip address ...</code> and not just
+        <code>address ...</code> under an interface.<br><br>
+        <b>access-class</b> is used only under <code>line vty</code>, and VTY lines exist
+        specifically for IP-based remote logins (Telnet/SSH). Since there's no other
+        protocol it could mean there, Cisco never added an <code>ip</code> prefix to it —
+        it would be redundant.<br><br>
+        Rule of thumb: <code>ip access-group</code> → physical interfaces.
+        <code>access-class</code> → VTY lines. Neither word works with the other's prefix.
+      </div>
+    </details>
+  </div>
+
+  <div class="term-wrap">
+    <div class="term-toolbar">
+      <span id="hostLabel">Router console</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="badge-mode tutor" id="modeBadge">TUTOR MODE</span>
+        <div class="quickbtns">
+          <button class="qbtn" id="prevCmdBtn" title="Recall previous command">↑ Prev</button>
+          <button class="qbtn" id="ctrlZBtn">Ctrl+Z</button>
+          <button class="qbtn" id="qmarkBtn">?</button>
+        </div>
+      </div>
+    </div>
+    <div id="screen"></div>
+    <div class="inputline">
+      <span class="prompt" id="promptSpan"></span>
+      <input id="cmdInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command…">
+    </div>
+    <div class="term-scan"></div>
+    <div class="term-vignette"></div>
+  </div>
+</main>
+
+<script>
+/* ============================================================
+   DATA: LABS
+   ============================================================ */
+const LABS = {
+  vty: {
+    id:'vty', title:'Lab 5.10.5 — Securing Remote Management (VTY)',
+    shortTitle:'Lab 1 · VTY Security',
+    hostname:'Router',
+    scenarioHTML:`You are configuring a brand-new router. Its interfaces connect to three
+      internal subnets. <b>Only Telnet and SSH access from these three networks should be
+      allowed</b> — anyone from any other network must be flatly blocked before they ever
+      reach the login prompt.`,
+    tasks:[
+      'Create Standard Access List <b>5</b>',
+      'Permit network <b>192.168.1.0 0.0.0.255</b>',
+      'Permit network <b>192.168.2.0 0.0.0.255</b>',
+      'Permit network <b>192.168.3.0 0.0.0.255</b>',
+      'Apply the list to <b>VTY lines 0–4</b>, inbound',
+      'Save your work to <b>startup-config</b>'
+    ],
+    noteHTML:`FastEthernet0/0 → 192.168.1.0/24 &nbsp;·&nbsp; FastEthernet0/1 → 192.168.2.0/24 &nbsp;·&nbsp; FastEthernet0/1/0 → 192.168.3.0/24`,
+    expectedAclNum:5,
+    expectedNets:[
+      {ip:'192.168.1.0',wc:'0.0.0.255'},
+      {ip:'192.168.2.0',wc:'0.0.0.255'},
+      {ip:'192.168.3.0',wc:'0.0.0.255'}
+    ],
+    requiresVty:{num:5,dir:'in',lines:[0,4]},
+    requiresIf:null,
+    requiresSave:true,
+    init(){ return { acls:{}, appliedVty:null, appliedIf:{}, ifCfg:{}, saved:null }; },
+    grade(st){
+      const items=[];
+      const acl = st.acls[5]||[];
+      this.expectedNets.forEach(n=>{
+        items.push({label:`ACL 5 permits ${n.ip} ${n.wc}`,
+          pass: acl.some(e=>e.action==='permit'&&e.kind==='net'&&e.ip===n.ip&&e.wc===n.wc)});
+      });
+      const av = st.appliedVty;
+      items.push({label:'Access List 5 applied to VTY 0–4, inbound',
+        pass: !!(av && av.num===5 && av.dir==='in' && av.lines && av.lines[0]===0 && av.lines[1]===4)});
+      items.push({label:'Changes saved to startup-config',
+        pass: !!(st.saved && JSON.stringify(st.saved.acls[5]||[])===JSON.stringify(acl) &&
+                 st.saved.appliedVty && st.saved.appliedVty.num===5)});
+      return items;
+    }
+  },
+
+  fiji: {
+    id:'fiji', title:'Lab 5.10.6 — Fixing a Broken ACL (Fiji)',
+    shortTitle:'Lab 2 · Fiji Outage Fix',
+    hostname:'Fiji',
+    scenarioHTML:`The <b>Fiji</b> router already runs Standard Access List <b>11</b> on its
+      Fa0/0 interface. The intent was to block only hosts <b>192.168.1.10</b> and
+      <b>192.168.1.12</b> — but right now, <b>all</b> traffic on Fa0/0 is being dropped.`,
+    tasks:[
+      'Add a <b>permit any</b> statement to Access List 11',
+      'Make sure it is the <b>last</b> statement in the list',
+      'Save your work to <b>startup-config</b>'
+    ],
+    noteHTML:`Every ACL ends with an invisible <code>deny ip any any</code>. With only two
+      deny statements and nothing else, every other host falls through to that implicit deny
+      — which is why the whole network went dark.`,
+    expectedAclNum:11,
+    requiresSave:true,
+    init(){
+      return {
+        acls:{11:[
+          {action:'deny',type:'std',kind:'host',ip:'192.168.1.10'},
+          {action:'deny',type:'std',kind:'host',ip:'192.168.1.12'}
+        ]},
+        appliedVty:null,
+        appliedIf:{'FastEthernet0/0':{num:11,dir:'in'}},
+        ifCfg:{'FastEthernet0/0':{shutdown:false}},
+        saved:null
+      };
+    },
+    grade(st){
+      const acl = st.acls[11]||[];
+      const idx = acl.findIndex(e=>e.action==='permit'&&e.kind==='any');
+      const items=[
+        {label:'ACL 11 contains a permit any statement', pass: idx!==-1},
+        {label:'permit any is the last statement in the list', pass: idx!==-1 && idx===acl.length-1},
+        {label:'Changes saved to startup-config',
+          pass: !!(st.saved && JSON.stringify(st.saved.acls[11]||[])===JSON.stringify(acl) && idx!==-1)}
+      ];
+      return items;
+    }
+  },
+
+  wan: {
+    id:'wan', title:'Lab 5.10.7 — Perimeter Block (WAN)',
+    shortTitle:'Lab 3 · WAN Perimeter Block',
+    hostname:'Router',
+    scenarioHTML:`Your small-business network reaches the internet through one gateway
+      router. Three public hosts are flooding that router with unwanted traffic. As a
+      <b>temporary</b> measure, block all communication from these three hosts. Everything
+      else should keep working.`,
+    tasks:[
+      'Create Standard Access List <b>25</b>',
+      'Deny host <b>199.68.111.199</b>',
+      'Deny host <b>202.177.9.1</b>',
+      'Deny host <b>211.55.67.11</b>',
+      'Permit all other traffic (last statement)',
+      'Apply Access List 25 to <b>Serial0/0/0</b>, inbound'
+    ],
+    noteHTML:`This is a temporary mitigation — it should live only in running-config
+      (RAM). You do <b>not</b> need to save it to startup-config.`,
+    expectedAclNum:25,
+    expectedHosts:['199.68.111.199','202.177.9.1','211.55.67.11'],
+    requiresIf:{name:'Serial0/0/0',num:25,dir:'in'},
+    requiresSave:false,
+    init(){ return { acls:{}, appliedVty:null, appliedIf:{}, ifCfg:{}, saved:null }; },
+    grade(st){
+      const acl = st.acls[25]||[];
+      const items=[];
+      this.expectedHosts.forEach(h=>{
+        items.push({label:`ACL 25 denies host ${h}`,
+          pass: acl.some(e=>e.action==='deny'&&e.kind==='host'&&e.ip===h)});
+      });
+      const permIdx = acl.findIndex(e=>e.action==='permit'&&e.kind==='any');
+      items.push({label:'permit any is present and is the last statement',
+        pass: permIdx!==-1 && permIdx===acl.length-1});
+      const ai = st.appliedIf['Serial0/0/0'];
+      items.push({label:'Access List 25 applied to Serial0/0/0, inbound',
+        pass: !!(ai && ai.num===25 && ai.dir==='in')});
+      return items;
+    }
+  },
+
+  /* =========================================================
+     MODULE 9 — PRACTICE LABS
+     ========================================================= */
+  telecorp: {
+    id:'telecorp', title:'Practice Lab 1 — VTY Incident Response (Telecorp)',
+    shortTitle:'Practice 1 · Telecorp Incident',
+    hostname:'Router',
+    scenarioHTML:`Security analysts have flagged an active compromise: <b>Bob's</b>
+      workstation is infected with malware running automated Telnet/SSH dictionary attacks
+      against your gateway router. Deny Bob's host from the VTY lines while keeping access
+      for the rest of the admin team.
+      <table><tr><th>Host</th><th>Role</th><th>IP</th></tr>
+      <tr><td>Alice</td><td>SecOps Lead</td><td>192.168.10.12</td></tr>
+      <tr><td>Bob</td><td>Compromised</td><td>192.168.10.35</td></tr>
+      <tr><td>Charlie</td><td>Architect</td><td>192.168.10.55</td></tr>
+      <tr><td>Diana</td><td>DBA</td><td>192.168.10.99</td></tr></table>
+      All four share netmask 255.255.255.0.`,
+    tasks:[
+      'Create Standard Access List <b>15</b>',
+      'Deny host Bob — <b>192.168.10.35</b>',
+      'Permit the shared subnet — <b>192.168.10.0 0.0.0.255</b> — so Alice, Charlie, and Diana stay connected',
+      'Apply ACL 15 to VTY lines <b>0 through 15</b>, inbound',
+      'Save your configuration to startup-config'
+    ],
+    noteHTML:`Order matters: the deny for Bob must come <b>before</b> the broader permit
+      statement. ACLs stop at the first match top-to-bottom, so if the wide permit came
+      first, Bob's traffic would match it and slip through before ever reaching his deny.`,
+    expectedAclNum:15,
+    requiresVty:{num:15,dir:'in',lines:[0,15]},
+    requiresSave:true,
+    init(){ return { acls:{}, appliedVty:null, appliedIf:{}, ifCfg:{}, saved:null }; },
+    grade(st){
+      const acl = st.acls[15]||[];
+      const denyIdx = acl.findIndex(e=>e.type==='std'&&e.action==='deny'&&e.kind==='host'&&e.ip==='192.168.10.35');
+      const permitIdx = acl.findIndex(e=>e.type==='std'&&e.action==='permit'&&e.kind==='net'&&e.ip==='192.168.10.0'&&e.wc==='0.0.0.255');
+      const av = st.appliedVty;
+      return [
+        {label:'ACL 15 denies host 192.168.10.35 (Bob)', pass: denyIdx!==-1},
+        {label:'ACL 15 permits network 192.168.10.0 0.0.0.255', pass: permitIdx!==-1},
+        {label:"Bob's deny comes before the permit statement (order matters)",
+          pass: denyIdx!==-1 && permitIdx!==-1 && denyIdx<permitIdx},
+        {label:'Applied to VTY 0–15, inbound',
+          pass: !!(av && av.num===15 && av.dir==='in' && av.lines && av.lines[0]===0 && av.lines[1]===15)},
+        {label:'Changes saved to startup-config',
+          pass: !!(st.saved && JSON.stringify(st.saved.acls[15]||[])===JSON.stringify(acl) &&
+                   st.saved.appliedVty && st.saved.appliedVty.num===15)}
+      ];
+    }
+  },
+
+  itdept: {
+    id:'itdept', title:'Practice Lab 2 — IT Department Gateway Isolation',
+    shortTitle:'Practice 2 · IT Dept Isolation',
+    hostname:'Router',
+    scenarioHTML:`Auditors require strict segregation: only the IT Department may reach the
+      router's remote management lines. Every other department must be blocked from even
+      attempting to log in.
+      <table><tr><th>Department</th><th>Netmask</th><th>Segment</th></tr>
+      <tr><td>Administration</td><td>255.255.248.0</td><td>172.16.8.0/21</td></tr>
+      <tr><td>Executives</td><td>255.255.252.0</td><td>172.16.16.0/22</td></tr>
+      <tr><td>IT Department</td><td>255.255.255.0</td><td>172.16.20.0/24</td></tr>
+      <tr><td>Sales</td><td>255.255.240.0</td><td>172.16.32.0/20</td></tr></table>`,
+    tasks:[
+      'Calculate the wildcard mask for the <b>IT Department</b> segment (172.16.20.0/24)',
+      'Create Standard Access List <b>18</b> permitting only that segment',
+      'Apply ACL 18 to VTY lines <b>0 through 4</b>, inbound',
+      'Do <b>not</b> save — this is a temporary test session'
+    ],
+    noteHTML:`Only one permit line is needed: the implicit deny already blocks Admin,
+      Executives, and Sales once they fail to match the IT Department line.`,
+    expectedAclNum:18,
+    requiresVty:{num:18,dir:'in',lines:[0,4]},
+    requiresSave:false,
+    init(){ return { acls:{}, appliedVty:null, appliedIf:{}, ifCfg:{}, saved:null }; },
+    grade(st){
+      const acl = st.acls[18]||[];
+      const av = st.appliedVty;
+      return [
+        {label:'ACL 18 permits 172.16.20.0 0.0.0.255 (IT Department)',
+          pass: acl.some(e=>e.type==='std'&&e.action==='permit'&&e.kind==='net'&&e.ip==='172.16.20.0'&&e.wc==='0.0.0.255')},
+        {label:'Applied to VTY 0–4, inbound',
+          pass: !!(av && av.num===18 && av.dir==='in' && av.lines && av.lines[0]===0 && av.lines[1]===4)},
+        {label:'Left unsaved — this is a temporary test session', pass: !st.saved}
+      ];
+    }
+  },
+
+  sql: {
+    id:'sql', title:'Practice Lab 3 — SQL Port Flooding (Extended ACL)',
+    shortTitle:'Practice 3 · SQL Flood (Extended)',
+    hostname:'Router',
+    scenarioHTML:`Your corporate database server is under a Layer-4 flood: a malicious
+      public subnet is hammering your MSSQL host on port <b>1433</b>. Block that specific
+      attack while leaving all other internet traffic (web, email, everything else)
+      untouched.<br><br>
+      Attacking subnet: <b>198.51.100.0/24</b> (255.255.255.0) &nbsp;·&nbsp;
+      DB server: <b>10.0.3.15</b> &nbsp;·&nbsp; Public interface: <b>Serial0/1/1</b>`,
+    tasks:[
+      'Calculate the wildcard mask for the attacking subnet (198.51.100.0/24)',
+      'Create an <b>Extended</b> Access List <b>110</b>',
+      'Deny <b>TCP</b> from the attacking subnet to host 10.0.3.15 on port <b>1433</b>',
+      'Permit all other IP traffic — <code>permit ip any any</code> — as the last statement',
+      'Apply ACL 110 to Serial0/1/1, inbound'
+    ],
+    noteHTML:`Standard ACLs (1–99) can only see the source IP. Blocking a specific
+      destination port requires an Extended ACL (100–199), and its syntax always needs a
+      protocol keyword — <code>ip</code>, <code>tcp</code>, or <code>udp</code> — right
+      after permit/deny.`,
+    expectedAclNum:110,
+    requiresIf:{name:'Serial0/1/1',num:110,dir:'in'},
+    requiresSave:false,
+    init(){ return { acls:{}, appliedVty:null, appliedIf:{}, ifCfg:{}, saved:null }; },
+    grade(st){
+      const acl = st.acls[110]||[];
+      const denyIdx = acl.findIndex(e=>e.type==='ext'&&e.action==='deny'&&e.protocol==='tcp'&&
+        e.src&&e.src.kind==='net'&&e.src.ip==='198.51.100.0'&&e.src.wc==='0.0.0.255'&&
+        e.dst&&e.dst.kind==='host'&&e.dst.ip==='10.0.3.15'&&e.port==='1433');
+      const permitIdx = acl.findIndex(e=>e.type==='ext'&&e.action==='permit'&&e.protocol==='ip'&&
+        e.src&&e.src.kind==='any'&&e.dst&&e.dst.kind==='any');
+      const ai = st.appliedIf['Serial0/1/1'];
+      return [
+        {label:'ACL 110 denies TCP 198.51.100.0/0.0.0.255 → host 10.0.3.15 eq 1433', pass: denyIdx!==-1},
+        {label:'ACL 110 permits ip any any, as the last statement', pass: permitIdx!==-1 && permitIdx===acl.length-1},
+        {label:'Applied to Serial0/1/1, inbound', pass: !!(ai && ai.num===110 && ai.dir==='in')}
+      ];
+    }
+  },
+
+  finance: {
+    id:'finance', title:'Practice Lab 4 — Inter-VLAN Partitioning (Finance)',
+    shortTitle:'Practice 4 · Finance Partition',
+    hostname:'Router',
+    scenarioHTML:`Auditors require that the <b>Finance LAN</b> be walled off from the
+      unauthenticated <b>Guest Wi-Fi</b> network, while the <b>Development LAN</b> keeps
+      full access to Finance.
+      <table><tr><th>Segment</th><th>Range</th><th>Interface</th></tr>
+      <tr><td>Finance LAN</td><td>10.50.10.0/24</td><td>FastEthernet0/1</td></tr>
+      <tr><td>Guest Wi-Fi</td><td>10.50.20.0/24</td><td>FastEthernet0/2</td></tr>
+      <tr><td>Development LAN</td><td>10.50.30.0/24</td><td>FastEthernet0/3</td></tr></table>`,
+    tasks:[
+      'Calculate the wildcard mask for the Guest Wi-Fi subnet',
+      'Create Standard Access List <b>33</b> that denies the Guest Wi-Fi subnet',
+      'Permit everything else — <code>permit any</code> — as the last statement',
+      'Apply ACL 33 to <b>FastEthernet0/1</b> in the <b>outbound</b> direction',
+      'Save your configuration to startup-config'
+    ],
+    noteHTML:`Standard ACLs should sit as close to the destination as possible. Guest
+      Wi-Fi traffic enters the router on Fa0/2, then must exit on Fa0/1 to reach Finance —
+      so the filter belongs <b>outbound</b> on Fa0/1, not inbound. Applying it inbound on
+      Fa0/1 would instead filter traffic coming <i>from</i> Finance itself.`,
+    expectedAclNum:33,
+    requiresIf:{name:'FastEthernet0/1',num:33,dir:'out'},
+    requiresSave:true,
+    init(){ return { acls:{}, appliedVty:null, appliedIf:{}, ifCfg:{}, saved:null }; },
+    grade(st){
+      const acl = st.acls[33]||[];
+      const permitIdx = acl.findIndex(e=>e.type==='std'&&e.action==='permit'&&e.kind==='any');
+      const ai = st.appliedIf['FastEthernet0/1'];
+      return [
+        {label:'ACL 33 denies 10.50.20.0 0.0.0.255 (Guest Wi-Fi)',
+          pass: acl.some(e=>e.type==='std'&&e.action==='deny'&&e.kind==='net'&&e.ip==='10.50.20.0'&&e.wc==='0.0.0.255')},
+        {label:'ACL 33 permits any, as the last statement', pass: permitIdx!==-1 && permitIdx===acl.length-1},
+        {label:'Applied to FastEthernet0/1, OUTBOUND',
+          pass: !!(ai && ai.num===33 && ai.dir==='out')},
+        {label:'Changes saved to startup-config',
+          pass: !!(st.saved && JSON.stringify(st.saved.acls[33]||[])===JSON.stringify(acl) &&
+                   st.saved.appliedIf && st.saved.appliedIf['FastEthernet0/1'] && st.saved.appliedIf['FastEthernet0/1'].num===33)}
+      ];
+    }
+  },
+
+  wan2: {
+    id:'wan2', title:'Practice Lab 5 — WAN Gateway Hardening (No "host" Keyword)',
+    shortTitle:'Practice 5 · WAN Hardening',
+    hostname:'Router',
+    scenarioHTML:`Your SOC has identified three malicious public servers scanning your
+      outer gateway. Block them immediately — but to prove your mastery of wildcard masks,
+      <b>do not use the host keyword</b>. Write standard wildcard masks of all zeroes
+      (0.0.0.0) instead.<br><br>
+      Threat hosts: <b>192.0.2.14</b> &nbsp;·&nbsp; <b>198.51.100.77</b> &nbsp;·&nbsp;
+      <b>203.0.113.109</b> &nbsp;·&nbsp; Gateway port: <b>GigabitEthernet0/1</b>`,
+    tasks:[
+      'Create Standard Access List <b>14</b>',
+      'Deny all three threat hosts using <code>&lt;ip&gt; 0.0.0.0</code> — no "host" keyword',
+      'Permit all other traffic, as the last statement',
+      'Apply ACL 14 to GigabitEthernet0/1, inbound'
+    ],
+    noteHTML:`"host X" is just shorthand for "X 0.0.0.0" — a wildcard where every octet
+      must match perfectly. This lab wants you to write that out longhand instead of using
+      the shortcut.`,
+    expectedAclNum:14,
+    expectedHosts:['192.0.2.14','198.51.100.77','203.0.113.109'],
+    requiresIf:{name:'GigabitEthernet0/1',num:14,dir:'in'},
+    requiresSave:false,
+    init(){ return { acls:{}, appliedVty:null, appliedIf:{}, ifCfg:{}, saved:null }; },
+    grade(st){
+      const acl = st.acls[14]||[];
+      const items=[];
+      this.expectedHosts.forEach(h=>{
+        items.push({label:`ACL 14 denies ${h} with wildcard 0.0.0.0 (no "host" keyword)`,
+          pass: acl.some(e=>e.type==='std'&&e.action==='deny'&&e.kind==='net'&&e.ip===h&&e.wc==='0.0.0.0')});
+      });
+      const permitIdx = acl.findIndex(e=>e.type==='std'&&e.action==='permit'&&e.kind==='any');
+      items.push({label:'permit any is present and is the last statement',
+        pass: permitIdx!==-1 && permitIdx===acl.length-1});
+      const ai = st.appliedIf['GigabitEthernet0/1'];
+      items.push({label:'Applied to GigabitEthernet0/1, inbound',
+        pass: !!(ai && ai.num===14 && ai.dir==='in')});
+      return items;
+    }
+  },
+
+  gateway: {
+    id:'gateway', title:'Practice Lab 6 — Troubleshooting the Unreachable Gateway',
+    shortTitle:'Practice 6 · Gateway Troubleshoot',
+    hostname:'Router',
+    scenarioHTML:`A junior admin was told to block a compromised host (<b>192.168.5.50</b>)
+      from GigabitEthernet0/0. The moment the access list was applied, the <b>entire local
+      network went down</b> — nobody on 192.168.5.0/24 can even ping the router.
+      A diagnostic dump shows:<br><br>
+      <code>interface GigabitEthernet0/0<br>
+      &nbsp;ip address 192.168.5.1 255.255.255.0<br>
+      &nbsp;ip access-group 12 in<br>
+      !<br>
+      access-list 12 deny 192.168.5.50 0.0.0.0</code>`,
+    tasks:[
+      'Add a <b>permit any</b> statement to Access List 12',
+      'Do this without deleting the existing rule or changing the ACL number',
+      'Commit your final corrected configuration to NVRAM'
+    ],
+    noteHTML:`The deny rule was written correctly — the outage is entirely because the
+      list has no permit statement at all. Every legitimate host fails to match the single
+      deny line, falls through, and hits the implicit "deny ip any any" at the bottom.`,
+    expectedAclNum:12,
+    requiresSave:true,
+    init(){
+      return {
+        acls:{12:[{action:'deny',type:'std',kind:'net',ip:'192.168.5.50',wc:'0.0.0.0'}]},
+        appliedVty:null,
+        appliedIf:{'GigabitEthernet0/0':{num:12,dir:'in'}},
+        ifCfg:{'GigabitEthernet0/0':{ip:'192.168.5.1',mask:'255.255.255.0',shutdown:false}},
+        saved:null
+      };
+    },
+    grade(st){
+      const acl = st.acls[12]||[];
+      const idx = acl.findIndex(e=>e.type==='std'&&e.action==='permit'&&e.kind==='any');
+      return [
+        {label:'ACL 12 contains a permit any statement', pass: idx!==-1},
+        {label:'permit any is the last statement in the list', pass: idx!==-1 && idx===acl.length-1},
+        {label:'Changes saved to startup-config',
+          pass: !!(st.saved && JSON.stringify(st.saved.acls[12]||[])===JSON.stringify(acl) && idx!==-1)}
+      ];
+    }
+  }
+};
+const GUIDED_ORDER=['vty','fiji','wan'];
+const PRACTICE_ORDER=['telecorp','itdept','sql','finance','wan2','gateway'];
+
+/* ============================================================
+   GLOBAL APP STATE
+   ============================================================ */
+let appMode = 'tutor';         // 'tutor' | 'test'
+let currentLabId = 'vty';
+let ios = null;                // engine state for current lab (mode, hostname, interfaceName, vtyRange, ...)
+let labState = null;            // acl/apply/save data for current lab
+let history = [];
+let lastError = null;
+let checklistRevealed = true;
+let cmdHistory = [];       // previously submitted commands, oldest first
+let historyIndex = -1;     // -1 = not currently browsing history
+
+function freshEngineState(lab){
+  return {
+    mode:'user',
+    hostname: lab.hostname,
+    interfaceName:null,
+    vtyRange:null,
+    pendingSave:false
+  };
+}
+
+function resetLab(){
+  const lab = LABS[currentLabId];
+  ios = freshEngineState(lab);
+  labState = lab.init();
+  history = [];
+  lastError = null;
+  checklistRevealed = (appMode==='tutor');
+  cmdHistory = [];
+  historyIndex = -1;
+  renderAll();
+  print(`% Console session established.`,'sys');
+  if(currentLabId==='fiji'){
+    print(`% Existing config detected: standard access-list 11 already applied to FastEthernet0/0 (inbound).`,'sys');
+  }
+  if(currentLabId==='gateway'){
+    print(`% Existing config detected: standard access-list 12 already applied to GigabitEthernet0/0 (inbound). Local network is currently DOWN.`,'sys');
+  }
+  focusInput();
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function isIPv4(s){
+  if(!/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(s)) return false;
+  return s.split('.').every(o=>+o>=0 && +o<=255);
+}
+function normalizeIf(raw){
+  // Strip ALL internal whitespace first so "s0/0/0", "S 0/0/0", "Serial 0/0/0",
+  // "se0/0/0" etc. all normalize the same way before splitting letters from numbers.
+  const cleaned = raw.trim().replace(/\s+/g,'');
+  const m = cleaned.match(/^([A-Za-z]+)([\d\/]+)$/);
+  if(!m) return null;
+  const p = m[1].toLowerCase(), num = m[2];
+  if(p[0]==='f' && 'fastethernet'.startsWith(p)) return 'FastEthernet'+num;
+  if(p[0]==='s' && 'serial'.startsWith(p)) return 'Serial'+num;
+  if(p[0]==='g' && 'gigabitethernet'.startsWith(p)) return 'GigabitEthernet'+num;
+  return null;
+}
+function promptStr(){
+  switch(ios.mode){
+    case 'user': return ios.hostname+'> ';
+    case 'priv': return ios.hostname+'# ';
+    case 'config': return ios.hostname+'(config)# ';
+    case 'config-line': return ios.hostname+'(config-line)# ';
+    case 'config-if': return ios.hostname+'(config-if)# ';
+  }
+}
+function modeLongName(mode){
+  return {user:'User EXEC — the Lobby',priv:'Privileged EXEC — the Back Office',
+    config:'Global Configuration — the Blueprint Room',
+    'config-line':'Sub-Config (Line) — a Specific Office',
+    'config-if':'Sub-Config (Interface) — a Specific Office'}[mode];
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+function print(text, cls){
+  cls = cls||'sys';
+  text.split('\n').forEach(t=>history.push({text:t,cls}));
+  renderScreen();
+}
+function renderScreen(){
+  const el = document.getElementById('screen');
+  el.innerHTML = history.map(h=>{
+    if(h.echo){
+      return `<div class="line echo"><span class="promptpart">${escapeHtml(h.prompt)}</span>${escapeHtml(h.text)}</div>`;
+    }
+    return `<div class="line ${h.cls}">${escapeHtml(h.text)}</div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function renderPrompt(){
+  document.getElementById('promptSpan').textContent = promptStr();
+  document.getElementById('hostLabel').textContent = ios.hostname+' console — '+LABS[currentLabId].title;
+}
+function renderBreadcrumb(){
+  const order=[['user','Lobby (User EXEC)'],['priv','Back Office (Privileged EXEC)'],
+    ['config','Blueprint Room (Global Config)'],
+    [ios.mode==='config-line'?'config-line':'config-if','Specific Office (Sub-Config)']];
+  const wrap=document.getElementById('breadcrumb'); wrap.innerHTML='';
+  const activeKeys = ['user','priv','config', (ios.mode==='config-line'||ios.mode==='config-if')?ios.mode:'sub'];
+  const rows=[
+    {key:'user',label:'Lobby — User EXEC'},
+    {key:'priv',label:'Back Office — Privileged EXEC'},
+    {key:'config',label:'Blueprint Room — Global Config'},
+    {key:'sub',label: ios.mode==='config-line' ? 'Specific Office — Line Config'
+                     : ios.mode==='config-if' ? 'Specific Office — Interface Config'
+                     : 'Specific Office — Line/Interface Config'}
+  ];
+  rows.forEach(r=>{
+    const div=document.createElement('div');
+    const isCurrent = (r.key==='sub') ? (ios.mode==='config-line'||ios.mode==='config-if') : (ios.mode===r.key);
+    div.className='crumb'+(isCurrent?' current':'');
+    div.innerHTML=`<span class="dot"></span><span>${r.label}</span>`;
+    wrap.appendChild(div);
+  });
+}
+function renderScenario(){
+  const lab = LABS[currentLabId];
+  document.getElementById('labTitle').textContent = lab.title;
+  document.getElementById('scenarioText').innerHTML = lab.scenarioHTML;
+  document.getElementById('scenarioTasks').innerHTML = lab.tasks.map(t=>`<li>${t}</li>`).join('');
+  const noteEl = document.getElementById('scenarioNote');
+  if(lab.noteHTML){ noteEl.style.display='block'; noteEl.innerHTML = lab.noteHTML; }
+  else noteEl.style.display='none';
+}
+function renderChecklist(){
+  const lab = LABS[currentLabId];
+  const items = lab.grade(labState);
+  const wrap = document.getElementById('checklistWrap');
+  wrap.classList.toggle('hidden-until-check', appMode==='test' && !checklistRevealed);
+  document.getElementById('checkAnswersBtn').style.display = (appMode==='test') ? 'block' : 'none';
+  const passCount = items.filter(i=>i.pass).length;
+  document.getElementById('checklist').innerHTML = items.map(i=>
+    `<div class="check-item ${i.pass?'pass':'fail'}"><span class="box">${i.pass?'✓':'✕'}</span><span>${i.label}</span></div>`
+  ).join('');
+  document.getElementById('checklistScore').textContent = `Score: ${passCount}/${items.length}`;
+}
+function renderModeUI(){
+  document.querySelectorAll('#modeToggle button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.mode===appMode);
+  });
+  const badge = document.getElementById('modeBadge');
+  badge.textContent = appMode.toUpperCase()+' MODE';
+  badge.className = 'badge-mode '+appMode;
+}
+function renderLabSelect(){
+  const sel = document.getElementById('labSelect');
+  sel.innerHTML='';
+  const groups=[
+    {label:'CompTIA Guided Labs', ids:GUIDED_ORDER},
+    {label:'Practice Labs (Module 9)', ids:PRACTICE_ORDER}
+  ];
+  groups.forEach(g=>{
+    const og = document.createElement('optgroup'); og.label = g.label;
+    g.ids.forEach(id=>{
+      const opt = document.createElement('option');
+      opt.value = id; opt.textContent = LABS[id].shortTitle || LABS[id].title;
+      if(id===currentLabId) opt.selected = true;
+      og.appendChild(opt);
+    });
+    sel.appendChild(og);
+  });
+}
+function renderAll(){
+  renderLabSelect(); renderModeUI(); renderScenario(); renderPrompt(); renderBreadcrumb(); renderChecklist(); renderScreen();
+}
+
+/* ============================================================
+   "?" HELP SYSTEM  (identical behavior in both modes)
+   ============================================================ */
+const COMMAND_INDEX = {
+  user:[['enable','Turn on privileged commands'],['ping','Send echo messages'],
+        ['show','Show a limited set of running information']],
+  priv:[['configure terminal','Enter global configuration mode'],
+        ['copy running-config startup-config','Save active config to NVRAM'],
+        ['show running-config','Display the active configuration'],
+        ['end / exit','Return toward user mode']],
+  config:[['access-list','Create or add to a numbered access list'],
+          ['line vty <first> <last>','Configure virtual terminal lines'],
+          ['interface <name>','Configure a physical interface'],
+          ['end','Return to Privileged EXEC mode']],
+  'config-line':[['access-class <num> in|out','Apply an access list to these VTY lines'],
+                 ['end','Return to Privileged EXEC mode'],['exit','Return to Global Config']],
+  'config-if':[['ip address <addr> <mask>','Assign an IP address to this interface'],
+               ['ip access-group <num> in|out','Apply an access list to this interface'],
+               ['no shutdown','Power on this interface'],
+               ['end','Return to Privileged EXEC mode'],['exit','Return to Global Config']]
+};
+const ALL_KEYWORDS = ['enable','disable','configure','terminal','access-list','access-class',
+  'interface','line','vty','ip','address','access-group','no','shutdown','end','exit','copy',
+  'running-config','startup-config','show','permit','deny','host','any','tcp','udp','eq','remark'];
+
+function listAvailableCommands(){
+  const rows = COMMAND_INDEX[ios.mode]||[];
+  let out = rows.map(([c,d])=>`  ${c.padEnd(28)} ${d}`).join('\n');
+  out += `\n  ?                            Show this list (or explain your last error)`;
+  return `Valid here (${modeLongName(ios.mode)}):\n`+out;
+}
+function spellingHelp(word){
+  const matches = ALL_KEYWORDS.filter(k=>k.startsWith(word.toLowerCase()));
+  if(!word) return listAvailableCommands();
+  if(!matches.length) return `% No commands match "${word}" in ${modeLongName(ios.mode)}.`;
+  return matches.map(m=>'  '+m).join('\n');
+}
+function parameterHelp(cmdSoFar){
+  const c = cmdSoFar.trim().toLowerCase();
+  const table = [
+    [/^access-list$/, '<1-99>       IP standard access list (matches source IP only)\n<100-199>    IP extended access list (matches protocol/source/dest/port)'],
+    [/^access-list \d+$/, 'permit   Allow matching packets\ndeny     Drop matching packets\nremark   Add a comment'],
+    [/^access-list \d+ (permit|deny)$/, 'A.B.C.D      Source network or host address (Standard ACL)\nany          Any source address (Standard ACL)\nhost         Match exactly one source host (Standard ACL)\nip|tcp|udp   Protocol — starts an Extended ACL statement instead'],
+    [/^access-list \d+ (permit|deny) (ip|tcp|udp)$/, 'A.B.C.D   Source network address\nany       Any source address\nhost      Match exactly one source host'],
+    [/^access-list \d+ (permit|deny) (ip|tcp|udp) (any|host \S+|\S+ \S+)$/, 'A.B.C.D   Destination network address\nany       Any destination address\nhost      Match exactly one destination host'],
+    [/^access-list \d+ (permit|deny) (tcp|udp) .+ (any|host \S+|\S+ \S+)$/, 'eq <port>   Match a specific port (e.g. "eq 1433" for MSSQL, "eq 80" for HTTP)\n<cr>        End the statement here — matches the protocol/addresses with any port'],
+    [/^access-list \d+ (permit|deny) host$/, 'A.B.C.D   The single host address to match'],
+    [/^access-list \d+ (permit|deny) \S+$/, '<cr>\nA.B.C.D   Wildcard mask (0 = must match, 255 = don\'t care)'],
+    [/^line$/, 'console   Primary terminal line\nvty       Virtual terminal lines (Telnet/SSH)'],
+    [/^line vty$/, '<0-15>    First VTY line number'],
+    [/^line vty \d+$/, '<0-15>    Last VTY line number'],
+    [/^access-class$/, '<1-99>    Access list number to apply to these lines'],
+    [/^access-class \d+$/, 'in    Filter incoming (login) connections\nout   Filter outgoing connections'],
+    [/^(interface|int)$/, 'FastEthernet <n>   e.g. FastEthernet0/0\nSerial <n>         e.g. Serial0/0/0'],
+    [/^ip$/, 'address         Set the IP address of this interface\naccess-group    Apply an access list to this interface'],
+    [/^ip access-group$/, '<1-199>    Access list number to apply'],
+    [/^ip access-group \d+$/, 'in    Filter inbound traffic\nout   Filter outbound traffic'],
+    [/^ip address$/, 'A.B.C.D   IP address'],
+    [/^ip address \S+$/, 'A.B.C.D   Subnet mask (standard mask, not a wildcard)'],
+    [/^copy$/, 'running-config   Copy from the active configuration\nstartup-config   Copy from NVRAM'],
+    [/^copy run(ning-config)?$/, 'startup-config   Copy to NVRAM (persists across reboots)'],
+    [/^show$/, 'running-config   Show the active configuration']
+  ];
+  for(const [re,txt] of table){ if(re.test(c)) return txt; }
+  if(c==='') return listAvailableCommands();
+  return `% No further parameter help is available for "${c}".`;
+}
+function explainLastError(){
+  if(!lastError) return `No errors yet this session. Type ? alone to see what's valid right now.`;
+  return `About your last error:\n  Command: ${lastError.input}\n  Problem: ${lastError.message}\n  Why: ${lastError.why}`;
+}
+function tryHandleHelp(raw){
+  const t = raw.trim();
+  if(t==='?') return explainLastError_orList();
+  if(/\?$/.test(t) && !/\s\?$/.test(t)){
+    return spellingHelp(t.slice(0,-1));
+  }
+  if(/\s\?$/.test(t)){
+    return parameterHelp(t.slice(0,-1).trim());
+  }
+  return null;
+}
+function explainLastError_orList(){
+  return lastError ? explainLastError() : listAvailableCommands();
+}
+
+/* ============================================================
+   TUTOR CONTENT — lab-specific teaching notes
+   ============================================================ */
+function tutorNoteForAcl(lab, num, entry, acl){
+  if(lab.id==='vty'){
+    if(num!==5) return `The scenario calls for Access List 5 — using ${num} means it won't be the list you apply to the VTY lines later.`;
+    if(entry.action==='deny') return `This lab needs PERMIT statements. We're allow-listing the three trusted subnets, not blocking anyone.`;
+    if(entry.kind!=='net') return `You wrote a single host/any match, but the task wants whole subnets (e.g. 192.168.1.0 0.0.0.255) so every host on that network is covered, not just one address.`;
+    const match = lab.expectedNets.find(n=>n.ip===entry.ip);
+    if(!match) return `${entry.ip} isn't one of the three subnets in the scenario table — check FastEthernet0/0, 0/1, and 0/1/0.`;
+    if(entry.wc!==match.wc) return `The network looks right, but the wildcard mask should be ${match.wc}. Remember: subtract the subnet mask from 255.255.255.255 — 255.255.255.0 becomes 0.0.0.255.`;
+    return `Added correctly: ${entry.ip} 0.0.0.255 tells the router "match this /24 exactly, any host number is fine."`;
+  }
+  if(lab.id==='fiji'){
+    if(num!==11) return `Access List 11 is the one already applied to Fa0/0 — edits to a different number won't affect the live outage.`;
+    if(entry.action==='deny') return `Adding another deny won't help — the network is down because there is NO permit statement at all, so everything hits the implicit "deny ip any any" at the bottom.`;
+    if(entry.kind!=='any') return `That will permit only ${entry.ip}, so everyone else still falls through to the implicit deny. "permit any" (or 0.0.0.0 255.255.255.255) is what covers everyone else.`;
+    return `Exactly right — "permit any" catches every host that didn't match the two deny statements above it, so they're no longer silently dropped by the implicit deny.`;
+  }
+  if(lab.id==='wan'){
+    if(num!==25) return `The task specifies Access List 25 — a different number won't be the one you apply to Serial0/0/0.`;
+    if(entry.action==='permit' && entry.kind==='any'){
+      return `Good — this satisfies the implicit deny. Just make sure it comes AFTER the three deny-host statements, since ACLs are read top-to-bottom.`;
+    }
+    if(entry.action!=='deny') return `The three flagged hosts need DENY statements — permit would let their flood traffic straight through.`;
+    if(entry.kind!=='host') return `Use the "host" keyword (or a /32 wildcard 0.0.0.0) so you block exactly one attacker IP rather than a whole range.`;
+    if(!lab.expectedHosts.includes(entry.ip)) return `${entry.ip} isn't one of the three attacker addresses in the scenario — double-check 199.68.111.199 / 202.177.9.1 / 211.55.67.11.`;
+    return `Blocked ${entry.ip}. "host" here is shorthand for a wildcard mask of 0.0.0.0 — every octet must match exactly.`;
+  }
+  if(lab.id==='telecorp'){
+    if(num!==15) return `This lab's list is Access List 15 — a different number won't be the one you apply to the VTY lines.`;
+    if(entry.action==='deny'){
+      if(entry.kind==='host' && entry.ip==='192.168.10.35') return `Correct — this is Bob's compromised host. Keep this line ABOVE the broader subnet permit, or Bob would match that wider rule first and never reach this deny.`;
+      return `Double check the IP — the only host that needs an explicit deny here is Bob at 192.168.10.35.`;
+    }
+    if(entry.kind!=='net') return `Alice, Charlie, and Diana all share one /24 — a single "permit 192.168.10.0 0.0.0.255" covers all three at once instead of listing them individually.`;
+    if(entry.ip!=='192.168.10.0') return `That network doesn't match the shared 192.168.10.0/24 subnet from the host directory.`;
+    if(entry.wc!=='0.0.0.255') return `The network's right, but recall the wildcard math: 255.255.255.255 − 255.255.255.0 = 0.0.0.255.`;
+    const denyIdx = acl.findIndex(e=>e.action==='deny'&&e.kind==='host'&&e.ip==='192.168.10.35');
+    const thisIdx = acl.length-1;
+    if(denyIdx!==-1 && denyIdx>thisIdx) return `This permit landed ABOVE Bob's deny statement — since ACLs match top-to-bottom, Bob would hit this broad permit before ever reaching his own deny line. Lesson: specific rules belong before general ones.`;
+    return `Good — this permit statement covers Alice, Charlie, and Diana in one line, and it comes after Bob's explicit deny, so the order is correct.`;
+  }
+  if(lab.id==='itdept'){
+    if(num!==18) return `This lab's list is Access List 18.`;
+    if(entry.action==='deny') return `No deny statements are needed here — a single permit for the IT subnet is enough, since the implicit deny already blocks every other department.`;
+    if(entry.kind!=='net') return `The IT Department is a whole /24 (172.16.20.0), so this needs a network + wildcard mask, not a single host or "any".`;
+    if(entry.ip==='172.16.8.0') return `172.16.8.0 is the Administration segment, not IT — check the subnet table again.`;
+    if(entry.ip==='172.16.16.0') return `172.16.16.0 belongs to Executives, not IT.`;
+    if(entry.ip==='172.16.32.0') return `172.16.32.0 belongs to Sales, not IT.`;
+    if(entry.ip!=='172.16.20.0') return `That doesn't match any subnet in the table — the IT Department is 172.16.20.0/24.`;
+    if(entry.wc!=='0.0.0.255') return `172.16.20.0 is right, but its mask is 255.255.255.0 (a /24), so the wildcard should be 0.0.0.255 — compare that to Admin's /21 (0.0.7.255), Executives' /22 (0.0.3.255), or Sales' /20 (0.0.15.255).`;
+    return `Correct — a single permit for 172.16.20.0 0.0.0.255 is all this lab needs; everyone else falls through to the implicit deny.`;
+  }
+  if(lab.id==='finance'){
+    if(num!==33) return `This lab's list is Access List 33.`;
+    if(entry.action==='permit'){
+      if(entry.kind!=='any') return `Development LAN and everyone else still need access — "permit any" as the final line covers them all after Guest Wi-Fi is denied above it.`;
+      return `Good — this permit any keeps Finance and Development traffic flowing once Guest Wi-Fi has been denied above it. Remember: this whole list still needs to be applied OUTBOUND on FastEthernet0/1.`;
+    }
+    if(entry.kind!=='net') return `Guest Wi-Fi is a whole /24 (10.50.20.0) — use a network + wildcard, not a single host.`;
+    if(entry.ip==='10.50.10.0') return `10.50.10.0 is the Finance LAN itself — that's the network you're protecting, not the one to block.`;
+    if(entry.ip==='10.50.30.0') return `10.50.30.0 is the Development LAN, which is supposed to keep full access — don't block it.`;
+    if(entry.ip!=='10.50.20.0') return `That doesn't match Guest Wi-Fi (10.50.20.0/24) from the subnet table.`;
+    if(entry.wc!=='0.0.0.255') return `10.50.20.0 is right, but the mask 255.255.255.0 (/24) gives a wildcard of 0.0.0.255.`;
+    return `Correct — Guest Wi-Fi (10.50.20.0/24) is now denied. Remember this list still needs to be applied OUTBOUND on FastEthernet0/1, not inbound.`;
+  }
+  if(lab.id==='wan2'){
+    if(num!==14) return `This lab's list is Access List 14.`;
+    if(entry.action==='permit'){
+      if(entry.kind!=='any') return `The safety-net line should be "permit any" so normal internet traffic keeps flowing.`;
+      return `Good — permit any satisfies the implicit deny so normal internet traffic still gets through.`;
+    }
+    if(entry.kind==='host') return `This works, but the lab specifically asks you to prove wildcard mastery WITHOUT the host keyword — try "deny ${entry.ip} 0.0.0.0" instead. Remember, "host X" is just shorthand for "X 0.0.0.0".`;
+    if(entry.kind!=='net' || entry.wc!=='0.0.0.0') return `To target one exact host without the host keyword, the wildcard must be all zeroes: 0.0.0.0 — every octet must match perfectly.`;
+    if(!lab.expectedHosts.includes(entry.ip)) return `${entry.ip} isn't one of the three threat hosts listed for this lab.`;
+    return `Correct — "${entry.ip} 0.0.0.0" blocks exactly that one address, the same result as "host ${entry.ip}" but written out longhand.`;
+  }
+  if(lab.id==='gateway'){
+    if(num!==12) return `The broken list here is Access List 12 — fix it in place rather than creating a new number.`;
+    if(entry.action==='deny') return `There's already a deny for 192.168.5.50 in this list — adding another deny won't fix the outage. The list is missing a PERMIT statement entirely, which is why every legitimate host is being silently dropped by the implicit deny.`;
+    if(entry.kind!=='any') return `A narrow permit will still leave other legitimate hosts blocked. "permit any" is what covers everyone who isn't 192.168.5.50.`;
+    return `Exactly right — the list now reads: deny 192.168.5.50, then permit any. Every other host on 192.168.5.0/24 now matches the permit instead of falling into the implicit deny.`;
+  }
+}
+
+function describeSpec(spec){
+  if(!spec) return '?';
+  if(spec.kind==='any') return 'any';
+  if(spec.kind==='host') return `host ${spec.ip}`;
+  return `${spec.ip} ${spec.wc}`;
+}
+
+function tutorNoteForExtAcl(lab, num, entry, acl){
+  if(lab.id!=='sql'){
+    return `Extended entry recorded: ${entry.action} ${entry.protocol} from ${describeSpec(entry.src)} to ${describeSpec(entry.dst)}${entry.port?' eq '+entry.port:''}.`;
+  }
+  if(num!==110) return `This lab's Extended list is Access List 110 (the 100–199 range is reserved for extended lists).`;
+  if(entry.action==='permit'){
+    if(entry.protocol==='ip' && entry.src.kind==='any' && entry.dst.kind==='any') return `Correct — "permit ip any any" satisfies the implicit deny so normal internet traffic (web, email, everything else) keeps flowing.`;
+    return `Close, but the safety-net line should be the broadest possible: "permit ip any any" — anything narrower risks blocking legitimate traffic too.`;
+  }
+  if(entry.protocol!=='tcp') return `SQL Server (MSSQL) rides on TCP, so this deny statement should specify "tcp", not "${entry.protocol}".`;
+  if(!(entry.src.kind==='net' && entry.src.ip==='198.51.100.0' && entry.src.wc==='0.0.0.255')) return `The source should be the attacking subnet 198.51.100.0 with wildcard 0.0.0.255 (from 255.255.255.255 − 255.255.255.0).`;
+  if(!(entry.dst.kind==='host' && entry.dst.ip==='10.0.3.15')) return `The destination should be exactly the database server: host 10.0.3.15.`;
+  if(entry.port!=='1433') return `Add "eq 1433" — that's the port MSSQL listens on. Without a port, you'd block ALL TCP traffic from that subnet to the DB server, not just the flood.`;
+  return `Correct — this denies TCP traffic from the attacking subnet to the database server on port 1433 specifically, leaving everything else untouched.`;
+}
+
+function rangeMismatchNote(num, type){
+  if(type==='std' && num>=100 && num<=199) return `Careful — ACL ${num} is in the Extended range (100–199), but this line has no protocol keyword. Extended ACLs need "ip", "tcp", or "udp" right after permit/deny (e.g. "permit ip any any").`;
+  if(type==='ext' && num>=1 && num<=99) return `Careful — ACL ${num} is in the Standard range (1–99), which can't filter by protocol or port. Extended syntax like this needs a number from 100–199.`;
+  return null;
+}
+
+function genericVtyApplyNote(lab, num, dir, lines){
+  const rq = lab.requiresVty; if(!rq) return null;
+  if(!lines) return `Heads up: no VTY line range is active — did "line vty" run first?`;
+  if(lines[0]!==rq.lines[0] || lines[1]!==rq.lines[1]) return `Note: this lab expects VTY lines ${rq.lines[0]}-${rq.lines[1]}; you're applying to ${lines[0]}-${lines[1]}.`;
+  if(num!==rq.num) return `Heads up: this lab expects Access List ${rq.num} here, not ${num}.`;
+  if(dir!==rq.dir) return `Heads up: this lab expects the "${rq.dir}" direction, not "${dir}".`;
+  return `Access List ${num} is now hung on VTY ${lines[0]}-${lines[1]}, filtering ${dir==='in'?'incoming login attempts':'outgoing traffic'} — until this line, the list existed but filtered nothing.`;
+}
+
+function genericIfApplyNote(lab, ifName, num, dir){
+  const rq = lab.requiresIf; if(!rq) return null;
+  if(ifName!==rq.name) return `Note: this lab's ACL belongs on ${rq.name}; you applied it to ${ifName} instead.`;
+  if(num!==rq.num) return `Heads up: this lab expects Access List ${rq.num} here, not ${num}.`;
+  if(dir!==rq.dir){
+    if(lab.id==='finance') return `Careful with direction — Guest Wi-Fi traffic reaches Finance by EXITING Fa0/1, not entering it. This needs to be applied ${rq.dir}bound, not ${dir}bound.`;
+    return `Heads up: this lab expects the "${rq.dir}" direction on ${ifName}, not "${dir}".`;
+  }
+  return `Access List ${num} is now bound to ${ifName}, filtering ${dir==='in'?'traffic arriving on this port':'traffic leaving this port'}. Remember: ip access-group = physical ports, access-class = VTY lines.`;
+}
+
+/* ============================================================
+   COMMAND ENGINE
+   ============================================================ */
+function normInput(raw){ return raw.trim().replace(/\s+/g,' '); }
+
+function parseExtendedRest(rest){
+  const tokens = rest.split(/\s+/);
+  const protocol = tokens[0].toLowerCase();
+  if(!['ip','tcp','udp'].includes(protocol)) return null;
+  let idx=1;
+  function parseAddr(){
+    if(tokens[idx]===undefined) return null;
+    if(/^any$/i.test(tokens[idx])){ idx++; return {kind:'any'}; }
+    if(/^host$/i.test(tokens[idx])){
+      const ip=tokens[idx+1];
+      if(ip===undefined || !isIPv4(ip)) return null;
+      idx+=2; return {kind:'host', ip};
+    }
+    const ip=tokens[idx], wc=tokens[idx+1];
+    if(ip===undefined||wc===undefined||!isIPv4(ip)||!isIPv4(wc)) return null;
+    idx+=2; return {kind:'net', ip, wc};
+  }
+  const src = parseAddr(); if(!src) return null;
+  const dst = parseAddr(); if(!dst) return null;
+  let port=null;
+  if(tokens[idx] && /^eq$/i.test(tokens[idx])){ port = tokens[idx+1]; idx+=2; if(!port) return null; }
+  if(idx!==tokens.length) return null;
+  return {protocol, src, dst, port};
+}
+
+function makeInvalid(input, badToken, why){
+  const idx = badToken!=null ? Math.max(input.indexOf(badToken),0) : 0;
+  const caretLine = ' '.repeat(idx)+'^';
+  return { success:false,
+    errorLines:[`% Invalid input detected at '^' marker.`, input, caretLine],
+    errType:'invalid', why: why||'That word isn\'t a recognized command in this mode.'
+  };
+}
+function makeIncomplete(input, why){
+  return { success:false, errorLines:[`% Incomplete command.`], errType:'incomplete',
+    why: why||'A required parameter is missing — try typing the command again followed by a space and "?".' };
+}
+
+function execute(rawInput){
+  const input = normInput(rawInput);
+  const lab = LABS[currentLabId];
+
+  // ---- pending save confirmation (checked first: blank Enter must be able to confirm it) ----
+  if(ios.pendingSave){
+    ios.pendingSave = false;
+    labState.saved = JSON.parse(JSON.stringify({
+      acls: labState.acls, appliedVty: labState.appliedVty, appliedIf: labState.appliedIf
+    }));
+    return { success:true, output:[`Building configuration...`,`[OK]`] };
+  }
+
+  if(input===''){ return {success:true, noop:true}; }
+
+  // ---- enable ----
+  if(/^(enable|ena|en)$/i.test(input)){
+    if(ios.mode!=='user') return makeInvalid(input,input,'"enable" is only used from User EXEC mode to elevate privileges.');
+    ios.mode='priv';
+    return { success:true,
+      tutor: `You moved from the Lobby (User EXEC) to the Back Office (Privileged EXEC). You can now view full configs and save files, but you still can't edit the blueprint yet.` };
+  }
+
+  // ---- configure terminal ----
+  if(/^conf(ig(ure)?)?\s+t(erm(inal)?)?$/i.test(input)){
+    if(ios.mode!=='priv') return makeInvalid(input,input,'You must be in Privileged EXEC mode (Router#) before entering configuration mode.');
+    ios.mode='config';
+    return { success:true,
+      tutor:`Now in the Blueprint Room (Global Configuration). Anything typed here changes system-wide behavior immediately — this is where ACLs get written.` };
+  }
+
+  // ---- access list without hyphen (deliberate teaching trap) ----
+  if(/^access\s+list\s+\d+/i.test(input)){
+    return makeInvalid(input,'list','Cisco multi-word command keywords are hyphenated as a single token: "access-list", not "access list".');
+  }
+
+  // ---- access-list <num> permit|deny <target>  (standard or extended) ----
+  let m = input.match(/^access-list\s+(\d+)\s+(permit|deny)\s+(.+)$/i);
+  if(m){
+    if(ios.mode!=='config') return makeInvalid(input,'access-list','Access lists are written in Global Configuration mode, not here.');
+    const num = parseInt(m[1],10), action=m[2].toLowerCase(), rest=m[3].trim();
+    let entry=null;
+    const firstTok = rest.split(/\s+/)[0].toLowerCase();
+
+    if(['ip','tcp','udp'].includes(firstTok)){
+      const ext = parseExtendedRest(rest);
+      if(!ext) return makeIncomplete(input, `Expected: access-list <num> ${action} ${firstTok} <source> [wildcard] <destination> [wildcard] [eq <port>].`);
+      entry = { action, type:'ext', protocol:ext.protocol, src:ext.src, dst:ext.dst, port:ext.port };
+    } else if(/^any$/i.test(rest)){
+      entry={action,type:'std',kind:'any'};
+    } else {
+      let hm = rest.match(/^host\s+(\S+)$/i);
+      if(hm){
+        if(!isIPv4(hm[1])) return makeIncomplete(input,'That doesn\'t look like a valid IPv4 address after "host".');
+        entry={action,type:'std',kind:'host',ip:hm[1]};
+      } else {
+        let parts = rest.split(/\s+/);
+        if(parts.length===2){
+          if(!isIPv4(parts[0])||!isIPv4(parts[1])) return makeIncomplete(input,'Both the address and the wildcard mask must be valid dotted-decimal values.');
+          entry={action,type:'std',kind:'net',ip:parts[0],wc:parts[1]};
+        } else if(parts.length===1){
+          if(!isIPv4(parts[0])) return makeIncomplete(input,'That doesn\'t look like a valid IPv4 address.');
+          entry={action,type:'std',kind:'host',ip:parts[0]};
+        } else {
+          return makeIncomplete(input,'Expected "any", "host <ip>", or "<network> <wildcard-mask>".');
+        }
+      }
+    }
+
+    if(!labState.acls[num]) labState.acls[num]=[];
+    labState.acls[num].push(entry);
+
+    const rangeNote = rangeMismatchNote(num, entry.type);
+    const baseNote = entry.type==='ext'
+      ? tutorNoteForExtAcl(lab, num, entry, labState.acls[num])
+      : tutorNoteForAcl(lab, num, entry, labState.acls[num]);
+    return { success:true, tutor: rangeNote ? (rangeNote+'\n'+baseNote) : baseNote };
+  }
+  if(/^access-list\b/i.test(input)) return makeIncomplete(input);
+
+  // ---- line vty ----
+  m = input.match(/^line\s+vty\s+(\d+)\s+(\d+)$/i);
+  if(m){
+    if(ios.mode!=='config') return makeInvalid(input,'line','VTY lines are entered from Global Configuration mode.');
+    ios.mode='config-line'; ios.vtyRange=[parseInt(m[1],10),parseInt(m[2],10)];
+    return { success:true, tutor:`You've stepped into the virtual telecom terminal gateway — VTY lines ${m[1]}-${m[2]}. Commands here shape remote-login security, not physical ports.` };
+  }
+  if(/^line\b/i.test(input)) return makeIncomplete(input);
+
+  // ---- access-class ----
+  m = input.match(/^access-class\s+(\d+)\s+(in|out)$/i);
+  if(m){
+    if(ios.mode!=='config-line'){
+      if(ios.mode==='config-if') return makeInvalid(input,'access-class','access-class is for VTY (virtual) lines only. On a physical interface, use "ip access-group" instead.');
+      return makeInvalid(input,'access-class','access-class only exists inside VTY line configuration.');
+    }
+    labState.appliedVty = {num:parseInt(m[1],10), dir:m[2].toLowerCase(), lines:ios.vtyRange};
+    return { success:true, tutor: genericVtyApplyNote(lab, parseInt(m[1],10), m[2].toLowerCase(), ios.vtyRange) };
+  }
+  if(/^(ip\s+access-class|access-class)\b/i.test(input) && ios.mode==='config-line') return makeIncomplete(input);
+  if(/^ip\s+access-class\b/i.test(input)) return makeInvalid(input,'access-class','There is no "ip access-class" command — the correct keyword for VTY lines is just "access-class" (no "ip").');
+
+  // ---- interface ----
+  m = input.match(/^(?:interface|int)\s+(.+)$/i);
+  if(m){
+    if(ios.mode!=='config') return makeInvalid(input,m[1],'Interfaces are entered from Global Configuration mode.');
+    const name = normalizeIf(m[1]);
+    if(!name) return makeInvalid(input,m[1],'That interface name isn\'t recognized. Try something like "FastEthernet0/0" or "Serial0/0/0".');
+    ios.interfaceName = name;
+    ios.mode='config-if';
+    if(!labState.ifCfg[name]) labState.ifCfg[name]={shutdown:true};
+    return { success:true, tutor:`You're now inside the physical port closet for ${name}. Commands here affect that one wire only — IP addressing, power state, and any ACL bound to it.` };
+  }
+
+  // ---- ip access-group ----
+  m = input.match(/^ip\s+access-group\s+(\d+)\s+(in|out)$/i);
+  if(m){
+    if(ios.mode!=='config-if') return makeInvalid(input,'access-group','ip access-group only applies inside a physical interface\'s configuration.');
+    labState.appliedIf[ios.interfaceName] = {num:parseInt(m[1],10), dir:m[2].toLowerCase()};
+    return { success:true, tutor: genericIfApplyNote(lab, ios.interfaceName, parseInt(m[1],10), m[2].toLowerCase()) };
+  }
+  if(/^ip\s+access-group\b/i.test(input)) return makeIncomplete(input);
+
+  // ---- access-group typed without the required "ip" prefix (very common mistake) ----
+  if(/^access-group\b/i.test(input)){
+    return { success:false,
+      errorLines:[`% Invalid input detected at '^' marker.`, input, '^'],
+      errType:'invalid',
+      why: `Something is missing before "access-group" — it needs an "ip" in front of it. `
+         + `The full command is "ip access-group <list#> in|out". Interfaces can carry more `
+         + `than one Layer-3 protocol, so IP-specific settings are namespaced under "ip" `
+         + `(same reason it's "ip address", not just "address"). Compare: "access-list" builds `
+         + `the list itself and needs no prefix, and "access-class" (used only on VTY lines) `
+         + `never takes an "ip" either, since VTY login is understood to already mean IP/Telnet/SSH.`
+    };
+  }
+
+  // ---- ip address ----
+  m = input.match(/^ip\s+address\s+(\S+)\s+(\S+)$/i);
+  if(m){
+    if(ios.mode!=='config-if') return makeInvalid(input,'address','An IP address is assigned inside interface configuration mode.');
+    if(!isIPv4(m[1])||!isIPv4(m[2])) return makeIncomplete(input,'Both the address and mask must be valid dotted-decimal values.');
+    labState.ifCfg[ios.interfaceName].ip=m[1]; labState.ifCfg[ios.interfaceName].mask=m[2];
+    return { success:true, tutor:`${ios.interfaceName} now has ${m[1]}/${m[2]}. Note this used a standard subnet mask, not a wildcard mask — those are only for ACLs.` };
+  }
+
+  // ---- no shutdown ----
+  if(/^no\s+shut(down)?$/i.test(input)){
+    if(ios.mode!=='config-if') return makeInvalid(input,'shutdown','no shutdown only applies inside interface configuration mode.');
+    labState.ifCfg[ios.interfaceName].shutdown=false;
+    return { success:true, tutor:`Electrical signal is now flowing through ${ios.interfaceName}. All physical ports are administratively shut down by default until this command runs.` };
+  }
+
+  // ---- end ----
+  if(/^(end|\^z|ctrl\+z)$/i.test(input)){
+    if(!['config','config-line','config-if'].includes(ios.mode)) return makeInvalid(input,input,'"end" only exits configuration sub-modes back to Privileged EXEC.');
+    ios.mode='priv'; ios.interfaceName=null; ios.vtyRange=null;
+    return { success:true, tutor:`Back to the Back Office (Privileged EXEC). Your changes are live in running-config (RAM) — but they vanish on reboot unless you save them.` };
+  }
+
+  // ---- exit ----
+  if(/^exit$/i.test(input)){
+    if(ios.mode==='config-if'||ios.mode==='config-line'){ ios.mode='config'; ios.interfaceName=null; ios.vtyRange=null; return {success:true, tutor:`Stepped back out to Global Configuration mode.`}; }
+    if(ios.mode==='config'){ ios.mode='priv'; return {success:true, tutor:`Back to Privileged EXEC mode.`}; }
+    if(ios.mode==='priv'){ ios.mode='user'; return {success:true, tutor:`Dropped back to User EXEC mode.`}; }
+    return { success:true, output:['Connection closed.'] };
+  }
+
+  // ---- copy running-config startup-config ----
+  if(/^copy\s+run(ning-config)?\s+start(up-config)?$/i.test(input)){
+    if(ios.mode!=='priv') return makeInvalid(input,input,'File operations like "copy" run from Privileged EXEC mode, not from a configuration sub-mode.');
+    ios.pendingSave=true;
+    return { success:true, output:['Destination filename [startup-config]?'], tutor:`Press Enter to accept the default filename and commit running-config (RAM) to NVRAM so it survives a reboot.` };
+  }
+
+  // ---- show running-config ----
+  if(/^(show\s+run(ning-config)?|sh\s+run)$/i.test(input)){
+    if(ios.mode==='user') return makeInvalid(input,input,'Most "show" detail is restricted in User EXEC mode. Type "enable" first.');
+    const lines=['Building configuration...','!'];
+    Object.keys(labState.acls).forEach(num=>{
+      labState.acls[num].forEach(e=>{
+        if(e.type==='ext'){
+          let line = `access-list ${num} ${e.action} ${e.protocol} ${describeSpec(e.src)} ${describeSpec(e.dst)}`;
+          if(e.port) line += ` eq ${e.port}`;
+          lines.push(line);
+        } else {
+          let tgt = e.kind==='any' ? 'any' : e.kind==='host' ? `host ${e.ip}` : `${e.ip} ${e.wc}`;
+          lines.push(`access-list ${num} ${e.action} ${tgt}`);
+        }
+      });
+    });
+    if(labState.appliedVty){ lines.push('!','line vty '+labState.appliedVty.lines[0]+' '+labState.appliedVty.lines[1],' access-class '+labState.appliedVty.num+' '+labState.appliedVty.dir); }
+    Object.keys(labState.appliedIf).forEach(ifn=>{
+      lines.push('!','interface '+ifn,' ip access-group '+labState.appliedIf[ifn].num+' '+labState.appliedIf[ifn].dir);
+    });
+    lines.push('!','end');
+    return { success:true, output:lines };
+  }
+
+  // ---- unrecognized ----
+  const firstWord = input.split(' ')[0];
+  return makeInvalid(input, firstWord, `"${firstWord}" isn't a valid command in ${modeLongName(ios.mode)}.`);
+}
+
+/* ============================================================
+   INPUT HANDLING
+   ============================================================ */
+function focusInput(){ document.getElementById('cmdInput').focus(); }
+
+function submit(raw){
+  const promptText = promptStr();
+  history.push({echo:true, prompt:promptText, text:raw});
+  if(raw.trim()!==''){ cmdHistory.push(raw); }
+  historyIndex = -1;
+
+  // help query?
+  const helpResp = tryHandleHelp(raw);
+  if(helpResp!==null){
+    print(helpResp,'help');
+    renderPrompt(); renderBreadcrumb();
+    return;
+  }
+
+  const result = execute(raw);
+  if(result.noop){ renderScreen(); return; }
+
+  if(result.success){
+    lastError = null;
+    if(result.output) print(result.output.join('\n'),'sys');
+    if(appMode==='tutor' && result.tutor) print(result.tutor,'tutor');
+  } else {
+    print(result.errorLines.join('\n'),'err');
+    lastError = { input: raw.trim(), message: result.errorLines[0], why: result.why };
+    if(appMode==='tutor' && result.why) print(result.why,'hint');
+  }
+  renderPrompt(); renderBreadcrumb(); renderChecklist();
+}
+
+function recallPrev(){
+  const input = document.getElementById('cmdInput');
+  if(!cmdHistory.length) return;
+  if(historyIndex===-1) historyIndex = cmdHistory.length-1;
+  else if(historyIndex>0) historyIndex--;
+  input.value = cmdHistory[historyIndex];
+  requestAnimationFrame(()=>{ input.selectionStart = input.selectionEnd = input.value.length; });
+}
+function recallNext(){
+  const input = document.getElementById('cmdInput');
+  if(historyIndex===-1) return;
+  if(historyIndex < cmdHistory.length-1){ historyIndex++; input.value = cmdHistory[historyIndex]; }
+  else { historyIndex = -1; input.value=''; }
+  requestAnimationFrame(()=>{ input.selectionStart = input.selectionEnd = input.value.length; });
+}
+document.getElementById('cmdInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    const val = e.target.value;
+    e.target.value='';
+    submit(val);
+  } else if(e.key==='ArrowUp'){
+    e.preventDefault();
+    recallPrev();
+  } else if(e.key==='ArrowDown'){
+    e.preventDefault();
+    recallNext();
+  }
+});
+document.getElementById('prevCmdBtn').addEventListener('click', ()=>{ recallPrev(); focusInput(); });
+document.getElementById('ctrlZBtn').addEventListener('click', ()=>{ submit('end'); focusInput(); });
+document.getElementById('qmarkBtn').addEventListener('click', ()=>{ submit('?'); focusInput(); });
+document.getElementById('resetBtn').addEventListener('click', resetLab);
+document.getElementById('labSelect').addEventListener('change', e=>{
+  currentLabId = e.target.value; resetLab();
+});
+document.getElementById('checkAnswersBtn').addEventListener('click', ()=>{
+  checklistRevealed = true; renderChecklist();
+});
+document.getElementById('modeToggle').addEventListener('click', e=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  appMode = btn.dataset.mode;
+  resetLab();
+});
+document.querySelector('.term-wrap').addEventListener('click', focusInput);
+
+/* ============================================================
+   INIT
+   ============================================================ */
+resetLab();
+</script>
+</body>
+</html>
